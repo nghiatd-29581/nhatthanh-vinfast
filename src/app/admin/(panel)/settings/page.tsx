@@ -2,9 +2,9 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { requireStaff } from "@/lib/auth";
 import { Card, Field, Flash, PageHeader } from "@/components/admin/ui";
 import { saveSettings } from "@/app/admin/_actions/settings";
-import { DEFAULT_CONTACT, DEFAULT_FINANCE, DEFAULT_NOTICES, DEFAULT_SEO } from "@/lib/constants";
+import { DEFAULT_CONTACT, DEFAULT_FINANCE, DEFAULT_NOTICES, DEFAULT_ROLLING, DEFAULT_SEO } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
-import type { ContactSettings, FinanceSettings, NoticeSettings, SeoSettings } from "@/lib/types";
+import type { ContactSettings, FinanceSettings, NoticeSettings, RollingSettings, SeoSettings } from "@/lib/types";
 
 export default async function SettingsPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   await requireStaff();
@@ -15,6 +15,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
   const c: ContactSettings = { ...DEFAULT_CONTACT, ...get("contact") };
   const f: FinanceSettings = { ...DEFAULT_FINANCE, ...get("finance") };
   const s: SeoSettings = { ...DEFAULT_SEO, ...get("seo") };
+  const rl: RollingSettings = { ...DEFAULT_ROLLING, ...get("rolling") };
   const n: NoticeSettings = { ...DEFAULT_NOTICES, ...get("notices") };
 
   return (
@@ -44,10 +45,23 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
             <Field label="Ghi chú về phí đăng ký" className="sm:col-span-2"><textarea name="registration_fee_note" rows={2} defaultValue={f.registration_fee_note} className="field" /></Field>
           </div>
         </Card>
-        <Card title="SEO trang chủ">
+        <Card title="SEO trang chủ và khu vực">
           <div className="grid gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Khu vực chính" hint="Dùng trong tiêu đề tự động của trang xe, ví dụ “Giá xe VF 3 tại Cần Thơ”"><input name="seo_region" defaultValue={s.region} className="field" /></Field>
+              <Field label="Vùng phục vụ" hint="Ví dụ: Cần Thơ và các tỉnh miền Tây"><input name="seo_service_area" defaultValue={s.service_area} className="field" /></Field>
+            </div>
             <Field label="SEO title"><input name="seo_title" defaultValue={s.title} maxLength={70} className="field" /></Field>
             <Field label="SEO description"><textarea name="seo_description" rows={2} defaultValue={s.description} maxLength={170} className="field" /></Field>
+          </div>
+        </Card>
+        <Card title="Phí lăn bánh áp dụng chung">
+          <p className="mb-4 text-sm text-steel">Dùng cho công cụ dự toán khi xe chưa có mức phí riêng. Phí theo nơi đăng ký (trước bạ, biển số, đăng kiểm) nhập ở mục <a href="/admin/areas" className="font-semibold text-brand underline">Khu vực và phí lăn bánh</a>. Để trống nếu chưa có số liệu chính thức.</p>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Phí bảo trì đường bộ 12 tháng (₫)"><input name="road_fee_12m" inputMode="numeric" defaultValue={rl.road_fee_12m?.toLocaleString("vi-VN") ?? ""} className="field tabular-nums" /></Field>
+            <Field label="Bảo hiểm TNDS bắt buộc 1 năm (₫)"><input name="tnds_fee" inputMode="numeric" defaultValue={rl.tnds_fee?.toLocaleString("vi-VN") ?? ""} className="field tabular-nums" /></Field>
+            <Field label="Nguồn số liệu (nội bộ)" className="sm:col-span-2"><input name="rolling_source" defaultValue={rl.fee_source} className="field" /></Field>
+            <Field label="Ghi chú hiển thị dưới công cụ dự toán" className="sm:col-span-2"><textarea name="rolling_note" rows={2} defaultValue={rl.note} className="field" /></Field>
           </div>
         </Card>
         <Card title="Thông báo giá và ưu đãi">

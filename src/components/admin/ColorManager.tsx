@@ -7,7 +7,7 @@ import { saveVehicleColors, type ColorRename } from "@/app/admin/_actions/colors
 import { isHex, swatchStyle } from "@/lib/colors";
 import type { ColorOption, ColorType, VehicleImage } from "@/lib/types";
 
-interface Row { key: string; orig: string | null; name: string; hex: string; hex2: string | null; type: ColorType }
+interface Row { key: string; orig: string | null; name: string; hex: string; hex2: string | null; type: ColorType; surcharge: number | null }
 
 const QUICK: Record<ColorType, { name: string; hex: string }[]> = {
   exterior: [
@@ -25,7 +25,7 @@ const newKey = () => `k${++seq}-${Date.now()}`;
 export function ColorManager({ vehicleId, colors, images }: { vehicleId: string; colors: ColorOption[]; images: Pick<VehicleImage, "color_name" | "image_type">[] }) {
   const router = useRouter();
   const [rows, setRows] = useState<Row[]>(() =>
-    colors.map((c) => ({ key: newKey(), orig: c.name, name: c.name, hex: c.hex, hex2: c.hex2 ?? null, type: c.type ?? "exterior" })),
+    colors.map((c) => ({ key: newKey(), orig: c.name, name: c.name, hex: c.hex, hex2: c.hex2 ?? null, type: c.type ?? "exterior", surcharge: c.surcharge ?? null })),
   );
   const [msg, setMsg] = useState<{ ok?: string; error?: string }>({});
   const [pending, start] = useTransition();
@@ -35,7 +35,7 @@ export function ColorManager({ vehicleId, colors, images }: { vehicleId: string;
   const remove = (key: string) => { setRows((r) => r.filter((x) => x.key !== key)); setDirty(true); };
   const add = (type: ColorType, name = "", hex = "#cccccc") => {
     if (name && rows.some((r) => r.type === type && r.name.toLowerCase() === name.toLowerCase())) return;
-    setRows((r) => [...r, { key: newKey(), orig: null, name, hex, hex2: null, type }]);
+    setRows((r) => [...r, { key: newKey(), orig: null, name, hex, hex2: null, type, surcharge: null }]);
     setDirty(true);
   };
   const move = (key: string, dir: -1 | 1) => {
@@ -61,7 +61,7 @@ export function ColorManager({ vehicleId, colors, images }: { vehicleId: string;
     const badHex = rows.find((r) => !isHex(r.hex) || (r.hex2 && !isHex(r.hex2)));
     if (badHex) return setMsg({ error: `Mã màu của “${badHex.name}” không hợp lệ (dạng #RRGGBB).` });
     const renames: ColorRename[] = rows.filter((r) => r.orig && r.orig !== r.name.trim()).map((r) => ({ from: r.orig!, to: r.name.trim(), type: r.type }));
-    const payload: ColorOption[] = rows.map((r) => ({ name: r.name.trim(), hex: r.hex, hex2: r.hex2, type: r.type }));
+    const payload: ColorOption[] = rows.map((r) => ({ name: r.name.trim(), hex: r.hex, hex2: r.hex2, type: r.type, surcharge: r.type === "exterior" ? r.surcharge : null }));
     start(async () => {
       const res = await saveVehicleColors(vehicleId, payload, renames);
       if (res.ok) {
@@ -88,7 +88,7 @@ export function ColorManager({ vehicleId, colors, images }: { vehicleId: string;
         {list.length ? (
           <ul className="mt-4 divide-y divide-silver">
             {list.map((r, i) => (
-              <li key={r.key} className="grid items-center gap-3 py-3 md:grid-cols-[48px_1fr_auto_auto_auto]">
+              <li key={r.key} className={`grid items-center gap-3 py-3 ${type === "exterior" ? "md:grid-cols-[48px_1fr_auto_auto_130px_auto]" : "md:grid-cols-[48px_1fr_auto_auto_auto]"}`}>
                 <span className="size-12 rounded-full border border-black/10 shadow-inner" style={swatchStyle(r)} aria-hidden />
                 <input value={r.name} onChange={(e) => update(r.key, { name: e.target.value })} className="field" placeholder="Tên màu, ví dụ: Trắng ngọc trai" aria-label="Tên màu" maxLength={60} />
                 <div className="flex items-center gap-2">
@@ -107,6 +107,10 @@ export function ColorManager({ vehicleId, colors, images }: { vehicleId: string;
                     </button>
                   )}
                 </div>
+                {type === "exterior" ? (
+                  <input value={r.surcharge ? r.surcharge.toLocaleString("vi-VN") : ""} inputMode="numeric" placeholder="Phụ thu (₫)" aria-label="Phụ thu màu"
+                    onChange={(e) => update(r.key, { surcharge: Number(e.target.value.replace(/[^\d]/g, "")) || null })} className="field !min-h-11 text-sm tabular-nums" title="Phụ thu màu (nếu có), dùng trong dự toán lăn bánh" />
+                ) : null}
                 <div className="flex items-center gap-1">
                   <span className="mr-2 text-xs text-steel tabular-nums" title="Số ảnh đang gắn màu này">{imgCount(r)} ảnh</span>
                   <button type="button" onClick={() => move(r.key, -1)} disabled={i === 0} className="rounded p-1.5 text-steel hover:bg-mist disabled:opacity-30" aria-label="Lên"><ArrowUp className="size-4" /></button>

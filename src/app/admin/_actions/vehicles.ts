@@ -84,6 +84,8 @@ export async function saveVehiclePrice(formData: FormData) {
       rolling_price_estimate: parseMoneyInput(formData.get("rolling_price_estimate")),
       display_price: str(formData.get("display_price")),
       price_note: str(formData.get("price_note")),
+      road_fee_12m: parseMoneyInput(formData.get("road_fee_12m")),
+      tnds_fee: parseMoneyInput(formData.get("tnds_fee")),
       price_source: source,
       price_verified: verified,
       ...(priceChanged || verified ? { price_updated_at: new Date().toISOString() } : {}),

@@ -7,7 +7,7 @@ export type PromoType = "cash" | "finance" | "installment" | "limited_time" | "o
 export type SpecGroups = Record<string, Record<string, string>>;
 export type ColorType = "exterior" | "interior";
 /** Màu xe. type mặc định "exterior". hex2: màu thứ hai cho xe phối 2 màu (mui/nóc) hoặc nội thất 2 tông */
-export interface ColorOption { name: string; hex: string; hex2?: string | null; type?: ColorType }
+export interface ColorOption { name: string; hex: string; hex2?: string | null; type?: ColorType; surcharge?: number | null }
 export interface Highlight { title: string; text: string }
 export interface Faq { q: string; a: string }
 
@@ -50,6 +50,8 @@ export interface Vehicle {
   deleted_at: string | null;
   seo_title: string | null;
   seo_description: string | null;
+  road_fee_12m?: number | null;
+  tnds_fee?: number | null;
   created_at: string;
   updated_at: string;
   category?: Pick<Category, "id" | "name" | "slug"> | null;
@@ -138,7 +140,54 @@ export interface FinanceSettings {
   extra_fees: { name: string; amount: number; note?: string }[];
 }
 
-export interface SeoSettings { title: string; description: string }
+/** region: tên khu vực chính (vd "Cần Thơ") dùng trong tiêu đề SEO; service_area: cụm mô tả vùng phục vụ */
+export interface SeoSettings { title: string; description: string; region: string; service_area: string }
+
+/** Phí lăn bánh áp dụng chung cho mọi xe (có thể ghi đè ở từng xe) */
+export interface RollingSettings { road_fee_12m: number | null; tnds_fee: number | null; fee_source: string; note: string }
+
+export interface Area {
+  id: string;
+  name: string;
+  slug: string;
+  old_names: string | null;
+  sort_order: number;
+  is_active: boolean;
+  is_default: boolean;
+  registration_tax_percent: number | null;
+  plate_fee: number | null;
+  inspection_fee: number | null;
+  other_fees: number | null;
+  service_fee: number | null;
+  fee_note: string | null;
+  fee_source: string | null;
+  fees_updated_at: string | null;
+  page_published: boolean;
+  page_title: string | null;
+  page_intro: string | null;
+  page_content: string;
+  seo_title: string | null;
+  seo_description: string | null;
+  updated_at: string;
+}
+
+export type DiscountSelection = "auto" | "checkbox" | "select";
+export interface CostDiscount {
+  id: string;
+  name: string;
+  description: string | null;
+  kind: "amount" | "percent";
+  value: number;
+  selection: DiscountSelection;
+  group_key: string | null;
+  group_label: string | null;
+  vehicle_ids: string[];
+  start_at: string | null;
+  end_at: string | null;
+  source_note: string | null;
+  sort_order: number;
+  is_active: boolean;
+}
 export interface NoticeSettings { price_notice: string; data_updated_at: string | null }
 
 export interface HeroContent {
@@ -158,5 +207,6 @@ export interface SiteData {
   contact: ContactSettings;
   finance: FinanceSettings;
   seo: SeoSettings;
+  rolling: RollingSettings;
   notices: NoticeSettings;
 }

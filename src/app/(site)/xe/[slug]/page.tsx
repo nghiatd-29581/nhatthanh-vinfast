@@ -28,8 +28,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const v = await getVehicleBySlug(slug);
   if (!v) return { title: "Không tìm thấy mẫu xe" };
-  const title = v.seo_title || `${v.name} — giá, phiên bản, thông số`;
-  const description = v.seo_description || v.short_description || `Tìm hiểu ${v.name}: phiên bản, màu sắc, thông số và nhận báo giá cùng Nhật Thanh VinFast.`;
+  const { seo } = await getSiteData();
+  const title = v.seo_title || `Giá xe ${v.name} tại ${seo.region} – phiên bản, thông số, lăn bánh`;
+  const description = v.seo_description || v.short_description || `Tìm hiểu ${v.name}: giá bán, phiên bản, màu sắc, thông số và dự toán lăn bánh tại ${seo.service_area} cùng Nhật Thanh VinFast.`;
   return {
     title,
     description,
@@ -117,6 +118,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#bao-gia" className="btn btn-primary">Nhận báo giá {v.name.replace(/^VinFast\s+/i, "")}</a>
+            <Link href={`/du-toan-chi-phi?xe=${v.slug}`} className="btn btn-ghost-dark">Dự toán lăn bánh tại {site.seo.region}</Link>
             <Link href={`/lien-he?nhu-cau=test_drive&xe=${v.slug}#dang-ky`} className="btn btn-ghost-dark">Đăng ký lái thử</Link>
             <a href={tel} className="btn btn-ghost-dark"><Phone className="size-4" aria-hidden /> {site.contact.hotline}</a>
           </div>

@@ -19,6 +19,7 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
   const about = { ...DEFAULT_ABOUT, ...(get("about") as Partial<AboutContent>) };
   const privacy = (get("privacy") as { body?: string }).body ?? "";
   const terms = (get("terms") as { body?: string }).body ?? "";
+  const local = { title: "Tư vấn xe VinFast tại Cần Thơ và miền Tây", body: "", ...(get("local") as { title?: string; body?: string }) };
 
   return (
     <>
@@ -47,6 +48,11 @@ export default async function ContentPage({ searchParams }: { searchParams: Prom
           <Field label="Các điểm" hint="Mỗi dòng: Tiêu đề | Nội dung. Tránh cam kết chưa được xác nhận (giao ngay, giá thấp nhất…)." className="mt-4">
             <textarea name="about_points" rows={7} defaultValue={highlightsToText(about.points)} className="field text-sm" />
           </Field>
+        </Card>
+        <Card title="Giới thiệu khu vực phục vụ (SEO địa phương)">
+          <p className="mb-4 text-sm text-steel">Hiện trên trang chủ, kèm danh sách khu vực. Viết 200–400 chữ bằng trải nghiệm thật: bạn tư vấn ở đâu, hỗ trợ khách các tỉnh nào, khách hay hỏi gì. Hỗ trợ Markdown (## tiêu đề, **đậm**, - danh sách, [chữ](/xe/vinfast-vf3)).</p>
+          <Field label="Tiêu đề"><input name="local_title" defaultValue={local.title} className="field" maxLength={100} /></Field>
+          <Field label="Nội dung" className="mt-4"><textarea name="local_body" rows={10} defaultValue={local.body} className="field text-sm" /></Field>
         </Card>
         <Card title="Chính sách và điều khoản">
           <Field label="Chính sách quyền riêng tư"><textarea name="privacy" rows={8} defaultValue={privacy} className="field text-sm" /></Field>

@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { BadgePercent, Car, FileText, Gauge, Images, LayoutTemplate, LogOut, Menu, Newspaper, Settings, Tag, Users, X } from "lucide-react";
+import { BadgePercent, Calculator, Car, MapPin, FileText, Gauge, Images, LayoutTemplate, LogOut, Menu, Newspaper, Settings, Tag, UserCog, Users, X } from "lucide-react";
 import { signOut } from "@/app/admin/_actions/auth";
 
 const NAV = [
@@ -11,6 +11,8 @@ const NAV = [
   { href: "/admin/variants", label: "Phiên bản và hình ảnh", icon: Images },
   { href: "/admin/pricing", label: "Giá xe", icon: Tag },
   { href: "/admin/promotions", label: "Ưu đãi", icon: BadgePercent },
+  { href: "/admin/areas", label: "Khu vực và phí lăn bánh", icon: MapPin },
+  { href: "/admin/cost-discounts", label: "Ưu đãi trong dự toán", icon: Calculator },
   { href: "/admin/posts", label: "Tin tức", icon: Newspaper },
   { href: "/admin/leads", label: "Khách hàng tiềm năng", icon: Users },
   { href: "/admin/content", label: "Nội dung Landing Page", icon: LayoutTemplate },
@@ -40,7 +42,8 @@ export function AdminNav({ name, role }: { name: string; role: string }) {
     <div className="border-t border-white/10 p-4">
       <p className="truncate text-sm font-semibold text-white">{name}</p>
       <p className="text-xs text-white/50">{role === "admin" ? "Quản trị viên" : "Biên tập viên"}</p>
-      <form action={signOut} className="mt-3">
+      <Link href="/admin/account" onClick={() => setOpen(false)} className="mt-3 flex items-center gap-2 text-sm text-white/70 hover:text-white"><UserCog className="size-4" aria-hidden /> Tài khoản và mật khẩu</Link>
+      <form action={signOut} className="mt-2">
         <button className="flex items-center gap-2 text-sm text-white/70 hover:text-white"><LogOut className="size-4" aria-hidden /> Đăng xuất</button>
       </form>
     </div>
