@@ -4,6 +4,7 @@ import { RollingCostTool } from "@/components/cost/RollingCostTool";
 import { getAllVariants, getAreas, getColorImages, getCostDiscounts, getSiteData, getVehicles } from "@/lib/data";
 import { exteriorColors } from "@/lib/colors";
 import { SITE_URL } from "@/lib/env";
+import { variantPublicPrice, vehiclePublicPrice } from "@/lib/pricing";
 
 export const revalidate = 60;
 
@@ -27,13 +28,16 @@ export default async function CostPage({ searchParams }: { searchParams: Promise
     id: v.id,
     name: v.name,
     slug: v.slug,
-    price: v.price_verified ? (v.listed_price ?? v.starting_price) : null,
+    price: vehiclePublicPrice(v),
     cover_image: v.cover_image,
     colors: exteriorColors(v.colors),
     road_fee_12m: v.road_fee_12m ?? null,
     tnds_fee: v.tnds_fee ?? null,
   }));
-  const toolVariants = variants.map((x) => ({ id: x.id, vehicle_id: x.vehicle_id, name: x.name, price: x.price_verified ? x.price : null }));
+  const byId = new Map(vehicles.map((v) => [v.id, v]));
+  const toolVariants = variants
+    .filter((x) => byId.has(x.vehicle_id))
+    .map((x) => ({ id: x.id, vehicle_id: x.vehicle_id, name: x.name, price: variantPublicPrice(x, byId.get(x.vehicle_id)!) }));
 
   return (
     <>

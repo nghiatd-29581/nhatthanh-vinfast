@@ -47,8 +47,9 @@
   .btn-primary:hover { background: var(--color-brand-deep); }
   .btn-light { background: #fff; color: var(--color-ink); }
   .btn-light:hover { background: var(--color-silver); }
-  .btn-ghost-dark { border: 1px solid rgba(255,255,255,.28); color: #fff; }
-  .btn-ghost-dark:hover { border-color: #fff; background: rgba(255,255,255,.06); }
+  /* Nút phụ trên nền tối: luôn có nền đặc để đọc rõ chữ kể cả khi nằm trên ảnh xe sáng màu */
+  .btn-ghost-dark { background: var(--color-ink-3); border: 1px solid rgba(255,255,255,.22); color: #fff; box-shadow: 0 6px 20px -8px rgba(0,0,0,.5); }
+  .btn-ghost-dark:hover { background: #33363f; border-color: rgba(255,255,255,.5); }
   .btn-ghost { border: 1px solid #d4d7dc; color: var(--color-ink); }
   .btn-ghost:hover { border-color: var(--color-ink); }
   .btn-sm { min-height: 40px; padding: 0 16px; font-size: .875rem; }

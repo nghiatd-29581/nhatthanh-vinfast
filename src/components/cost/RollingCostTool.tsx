@@ -8,6 +8,7 @@ import { submitLead, type LeadState } from "@/app/actions/lead";
 import { calculateRolling, discountAmount, discountApplies } from "@/lib/rolling";
 import { swatchStyle } from "@/lib/colors";
 import { formatDate, formatVnd, telHref } from "@/lib/format";
+import { variantLabel } from "@/lib/pricing";
 import type { Area, ColorOption, ContactSettings, CostDiscount, FinanceSettings, RollingSettings } from "@/lib/types";
 
 export interface ToolVehicle {
@@ -81,7 +82,8 @@ export function RollingCostTool(p: Props) {
     window.history.replaceState(null, "", `${window.location.pathname}?${q.toString()}`);
   }, [vehicle, variant, area, colorName]);
 
-  const verifiedPrice = variant ? variant.price : vehicle?.price ?? null;
+  // Giá phiên bản; nếu xe chỉ có 1 phiên bản mà phiên bản chưa có giá → dùng giá công khai của xe
+  const verifiedPrice = variant?.price ?? (vVariants.length <= 1 ? vehicle?.price ?? null : null);
   const listedPrice = verifiedPrice ?? manualPrice;
   const applicable = useMemo(() => p.discounts.filter((d) => discountApplies(d, vehicleId)), [p.discounts, vehicleId]);
   const groups = useMemo(() => {
@@ -109,7 +111,7 @@ export function RollingCostTool(p: Props) {
   const preview =
     p.images.find((i) => i.vehicle_id === vehicleId && i.color_name === colorName && (!i.variant_id || i.variant_id === variantId)) ??
     null;
-  const modelName = [vehicle?.name, variant?.name].filter(Boolean).join(" – ");
+  const modelName = vehicle ? variantLabel(vehicle.name, variant?.name) : "";
   const today = formatDate(new Date().toISOString());
 
   // ---------- Gửi báo giá (lưu lead) ----------
@@ -144,7 +146,10 @@ export function RollingCostTool(p: Props) {
               {vVariants.length ? (
                 <label className="block"><span className="label">Phiên bản</span>
                   <select className={select} value={variantId} onChange={(e) => setVariantId(e.target.value)}>
-                    {vVariants.map((x) => <option key={x.id} value={x.id}>{x.name}{x.price ? ` – ${money(x.price)}` : " (liên hệ)"}</option>)}
+                    {vVariants.map((x) => {
+                      const pr = x.price ?? (vVariants.length <= 1 ? vehicle?.price : null);
+                      return <option key={x.id} value={x.id}>{x.name}{pr ? ` – ${money(pr)}` : " (liên hệ)"}</option>;
+                    })}
                   </select>
                 </label>
               ) : null}
@@ -270,7 +275,7 @@ export function RollingCostTool(p: Props) {
               <div className={row}><dt className="text-white/70">Giá xe niêm yết</dt><dd className="tabular-nums">{listedPrice ? money(result.listedPrice) : "Chưa có giá"}</dd></div>
               {result.surcharge ? <div className={row}><dt className="text-white/70">Phụ thu màu {color?.name}</dt><dd className="tabular-nums">+ {money(result.surcharge)}</dd></div> : null}
               {result.discountLines.map((d) => <div key={d.id} className={row}><dt className="text-white/70">{d.label}</dt><dd className="tabular-nums text-emerald-300">− {money(d.amount)}</dd></div>)}
-              <div className={`${row} font-semibold`}><dt>Giá xe sau ưu đãi</dt><dd className="tabular-nums">{money(result.carPrice)}</dd></div>
+              <div className={`${row} font-semibold`}><dt>Giá xe sau ưu đãi</dt><dd className="tabular-nums">{listedPrice ? money(result.carPrice) : "—"}</dd></div>
               {result.feeLines.filter((f) => !(f.key === "other" && f.amount == null)).map((f) => (
                 <div key={f.key} className={row}><dt className="text-white/70">{f.label}</dt><dd className={`tabular-nums ${f.amount == null ? "text-amber-300" : ""}`}>{f.amount == null ? "Chưa cập nhật" : money(f.amount)}</dd></div>
               ))}

@@ -148,7 +148,9 @@ function InfoForm({ v, categories }: { v: Vehicle | null; categories: Category[]
   );
 }
 
-function PriceForm({ v }: { v: Vehicle }) {
+async function PriceForm({ v }: { v: Vehicle }) {
+  const sb = await createSessionClient();
+  const { data: vars } = await sb.from("vehicle_variants").select("id, name, price, price_verified, is_active").eq("vehicle_id", v.id).order("sort_order");
   const stale = isPriceStale(v.price_updated_at);
   return (
     <form action={saveVehiclePrice} className="grid max-w-3xl gap-5">
@@ -179,6 +181,26 @@ function PriceForm({ v }: { v: Vehicle }) {
           <input type="checkbox" name="price_verified" defaultChecked={v.price_verified} className="mt-0.5 size-4" />
           <span><b>Tôi đã kiểm tra giá với nguồn chính thức và cho phép hiển thị công khai.</b> Bỏ chọn để lưu giá nội bộ mà không hiển thị trên website.</span>
         </label>
+        {vars?.length ? (
+          <div className="mt-4 rounded-xl border border-silver p-4 text-sm">
+            <p className="font-semibold">Giá các phiên bản</p>
+            <ul className="mt-2 divide-y divide-silver">
+              {vars.map((x) => (
+                <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span>{x.name}{x.is_active ? "" : " (đang ẩn)"}</span>
+                  <span className="flex items-center gap-2 tabular-nums">
+                    {x.price == null ? <span className="text-amber-700">Chưa có giá</span> : x.price.toLocaleString("vi-VN") + " ₫"}
+                    {x.price != null ? (x.price_verified ? <Pill tone="green">Đã xác minh</Pill> : <Pill tone="amber">Chưa xác minh</Pill>) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <label className="mt-3 flex items-start gap-2">
+              <input type="checkbox" name="sync_variants" defaultChecked className="mt-0.5 size-4" />
+              <span>Áp dụng trạng thái xác minh ở trên cho tất cả phiên bản có giá. Giá từng phiên bản sửa ở tab <a href={`/admin/vehicles/${v.id}?tab=variants`} className="font-semibold text-brand underline">Phiên bản</a>.</span>
+            </label>
+          </div>
+        ) : null}
         <button className="btn btn-primary btn-sm mt-5">Lưu giá</button>
       </Card>
     </form>
