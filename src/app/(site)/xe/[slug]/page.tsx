@@ -15,6 +15,7 @@ import { getImages, getPromotions, getSiteData, getVariants, getVehicleBySlug, g
 import { formatDate, formatVnd, publicPrice, telHref } from "@/lib/format";
 import { toStage } from "@/lib/vehicle-view";
 import { SITE_URL } from "@/lib/env";
+import { variantLabel, variantPublicPrice, vehiclePublicPrice } from "@/lib/pricing";
 import { SALES_STATUS_LABELS } from "@/lib/constants";
 
 export const revalidate = 60;
@@ -28,8 +29,9 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const { slug } = await params;
   const v = await getVehicleBySlug(slug);
   if (!v) return { title: "Không tìm thấy mẫu xe" };
-  const title = v.seo_title || `${v.name} — giá, phiên bản, thông số`;
-  const description = v.seo_description || v.short_description || `Tìm hiểu ${v.name}: phiên bản, màu sắc, thông số và nhận báo giá cùng Nhật Thanh VinFast.`;
+  const { seo } = await getSiteData();
+  const title = v.seo_title || `Giá xe ${v.name} tại ${seo.region} – phiên bản, thông số, lăn bánh`;
+  const description = v.seo_description || v.short_description || `Tìm hiểu ${v.name}: giá bán, phiên bản, màu sắc, thông số và dự toán lăn bánh tại ${seo.service_area} cùng Nhật Thanh VinFast.`;
   return {
     title,
     description,
@@ -117,6 +119,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
           </div>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href="#bao-gia" className="btn btn-primary">Nhận báo giá {v.name.replace(/^VinFast\s+/i, "")}</a>
+            <Link href={`/du-toan-chi-phi?xe=${v.slug}`} className="btn btn-ghost-dark">Dự toán lăn bánh tại {site.seo.region}</Link>
             <Link href={`/lien-he?nhu-cau=test_drive&xe=${v.slug}#dang-ky`} className="btn btn-ghost-dark">Đăng ký lái thử</Link>
             <a href={tel} className="btn btn-ghost-dark"><Phone className="size-4" aria-hidden /> {site.contact.hotline}</a>
           </div>
@@ -140,7 +143,7 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
       {/* 8–9. Phiên bản, thông số */}
       <section className="container-x py-16 md:py-20" aria-labelledby="phien-ban">
         <h2 id="phien-ban" className="h-section">{variants.length ? "Phiên bản và thông số" : "Thông số kỹ thuật"}</h2>
-        <div className="mt-10"><VariantPanel variants={variants} vehicleSpecs={v.specifications} /></div>
+        <div className="mt-10"><VariantPanel variants={variants.map((x) => ({ ...x, price: variantPublicPrice(x, v), price_verified: variantPublicPrice(x, v) != null }))} vehicleSpecs={v.specifications} /></div>
         {v.data_source ? <p className="mt-6 text-xs text-steel">Nguồn dữ liệu: {v.data_source}</p> : null}
       </section>
 
@@ -168,8 +171,8 @@ export default async function VehicleDetailPage({ params }: { params: Promise<{ 
           <div className="mt-10">
             <LoanCalculator finance={site.finance} defaultVehicleId={v.id}
               vehicles={[
-                ...variants.map((x) => ({ id: x.id, name: `${v.name} ${x.name}`, price: x.price_verified ? x.price : null })),
-                { id: v.id, name: v.name, price: v.price_verified ? v.starting_price : null },
+                ...variants.map((x) => ({ id: x.id, name: variantLabel(v.name, x.name), price: variantPublicPrice(x, v) })),
+                ...(variants.length ? [] : [{ id: v.id, name: v.name, price: vehiclePublicPrice(v) }]),
               ]} />
           </div>
         </div>

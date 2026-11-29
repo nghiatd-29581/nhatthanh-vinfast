@@ -84,13 +84,20 @@ export async function saveVehiclePrice(formData: FormData) {
       rolling_price_estimate: parseMoneyInput(formData.get("rolling_price_estimate")),
       display_price: str(formData.get("display_price")),
       price_note: str(formData.get("price_note")),
+      road_fee_12m: parseMoneyInput(formData.get("road_fee_12m")),
+      tnds_fee: parseMoneyInput(formData.get("tnds_fee")),
       price_source: source,
       price_verified: verified,
       ...(priceChanged || verified ? { price_updated_at: new Date().toISOString() } : {}),
     })
     .eq("id", id);
   if (error) redirect(`/admin/vehicles/${id}?tab=price&error=${encodeURIComponent("Không lưu được giá")}`);
+  // Đồng bộ trạng thái xác minh cho các phiên bản có giá (tránh trang chủ có giá nhưng dự toán báo “liên hệ”)
+  if (formData.get("sync_variants") === "on") {
+    await supabase.from("vehicle_variants").update({ price_verified: verified }).eq("vehicle_id", id).not("price", "is", null);
+  }
   revalidatePublic(before?.slug);
+  revalidatePath("/du-toan-chi-phi");
   redirect(`/admin/vehicles/${id}?tab=price&ok=${encodeURIComponent(verified ? "Đã lưu và công khai giá" : "Đã lưu giá (chưa công khai)")}`);
 }
 

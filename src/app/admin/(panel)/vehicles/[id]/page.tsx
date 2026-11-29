@@ -148,7 +148,9 @@ function InfoForm({ v, categories }: { v: Vehicle | null; categories: Category[]
   );
 }
 
-function PriceForm({ v }: { v: Vehicle }) {
+async function PriceForm({ v }: { v: Vehicle }) {
+  const sb = await createSessionClient();
+  const { data: vars } = await sb.from("vehicle_variants").select("id, name, price, price_verified, is_active").eq("vehicle_id", v.id).order("sort_order");
   const stale = isPriceStale(v.price_updated_at);
   return (
     <form action={saveVehiclePrice} className="grid max-w-3xl gap-5">
@@ -166,11 +168,39 @@ function PriceForm({ v }: { v: Vehicle }) {
           <Field label="Chuỗi giá hiển thị" hint="Tuỳ chọn, ví dụ: Từ 299 triệu"><input name="display_price" defaultValue={v.display_price ?? ""} className="field" /></Field>
           <Field label="Nguồn xác minh *" hint="Bắt buộc khi công khai: tên tài liệu, ngày, đường dẫn…" className="sm:col-span-2"><input name="price_source" defaultValue={v.price_source ?? ""} className="field" /></Field>
           <Field label="Ghi chú điều kiện áp dụng" className="sm:col-span-2"><textarea name="price_note" rows={2} defaultValue={v.price_note ?? ""} className="field" /></Field>
+          <div className="rounded-xl bg-mist p-4 sm:col-span-2">
+            <p className="text-sm font-semibold">Phí riêng của xe (dùng trong dự toán lăn bánh)</p>
+            <p className="mt-1 text-xs text-steel">Để trống = dùng mức chung trong Cấu hình. Điền khi xe có mức phí khác, ví dụ xe 7 chỗ, xe chạy dịch vụ.</p>
+            <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <Field label="Phí bảo trì đường bộ 12 tháng (₫)"><input name="road_fee_12m" inputMode="numeric" defaultValue={v.road_fee_12m?.toLocaleString("vi-VN") ?? ""} className="field tabular-nums" /></Field>
+              <Field label="Bảo hiểm TNDS bắt buộc 1 năm (₫)"><input name="tnds_fee" inputMode="numeric" defaultValue={v.tnds_fee?.toLocaleString("vi-VN") ?? ""} className="field tabular-nums" /></Field>
+            </div>
+          </div>
         </div>
         <label className="mt-5 flex items-start gap-3 rounded-xl bg-mist p-4 text-sm">
           <input type="checkbox" name="price_verified" defaultChecked={v.price_verified} className="mt-0.5 size-4" />
           <span><b>Tôi đã kiểm tra giá với nguồn chính thức và cho phép hiển thị công khai.</b> Bỏ chọn để lưu giá nội bộ mà không hiển thị trên website.</span>
         </label>
+        {vars?.length ? (
+          <div className="mt-4 rounded-xl border border-silver p-4 text-sm">
+            <p className="font-semibold">Giá các phiên bản</p>
+            <ul className="mt-2 divide-y divide-silver">
+              {vars.map((x) => (
+                <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                  <span>{x.name}{x.is_active ? "" : " (đang ẩn)"}</span>
+                  <span className="flex items-center gap-2 tabular-nums">
+                    {x.price == null ? <span className="text-amber-700">Chưa có giá</span> : x.price.toLocaleString("vi-VN") + " ₫"}
+                    {x.price != null ? (x.price_verified ? <Pill tone="green">Đã xác minh</Pill> : <Pill tone="amber">Chưa xác minh</Pill>) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <label className="mt-3 flex items-start gap-2">
+              <input type="checkbox" name="sync_variants" defaultChecked className="mt-0.5 size-4" />
+              <span>Áp dụng trạng thái xác minh ở trên cho tất cả phiên bản có giá. Giá từng phiên bản sửa ở tab <a href={`/admin/vehicles/${v.id}?tab=variants`} className="font-semibold text-brand underline">Phiên bản</a>.</span>
+            </label>
+          </div>
+        ) : null}
         <button className="btn btn-primary btn-sm mt-5">Lưu giá</button>
       </Card>
     </form>
