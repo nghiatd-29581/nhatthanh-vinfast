@@ -1,4 +1,4 @@
-import type { ContactSettings, FinanceSettings, HeroContent, AboutContent, SeoSettings, NoticeSettings, InquiryType, LeadStatus, SalesStatus, ImageType, PromoType } from "./types";
+import type { ContactSettings, FinanceSettings, HeroContent, AboutContent, SeoSettings, RollingSettings, NoticeSettings, InquiryType, LeadStatus, SalesStatus, ImageType, PromoType } from "./types";
 
 export const DEFAULT_CONTACT: ContactSettings = {
   display_name: "Nhật Thanh VinFast",
@@ -21,10 +21,14 @@ export const DEFAULT_FINANCE: FinanceSettings = {
 };
 
 export const DEFAULT_SEO: SeoSettings = {
-  title: "Nhật Thanh VinFast — Tư vấn mua ô tô điện VinFast",
+  region: "Cần Thơ",
+  service_area: "Cần Thơ và các tỉnh miền Tây",
+  title: "Xe VinFast Cần Thơ – Báo giá, lái thử, trả góp | Nhật Thanh",
   description:
-    "Tư vấn chọn xe, báo giá, lái thử và dự toán trả góp ô tô điện VinFast cùng Nhật Thanh. Hotline 0349.63.65.67.",
+    "Tư vấn mua ô tô điện VinFast tại Cần Thơ và miền Tây: báo giá, lái thử, dự toán lăn bánh và trả góp cùng Nhật Thanh. Gọi 0349.63.65.67.",
 };
+
+export const DEFAULT_ROLLING: RollingSettings = { road_fee_12m: null, tnds_fee: null, fee_source: "", note: "" };
 
 export const DEFAULT_NOTICES: NoticeSettings = {
   price_notice: "Giá bán, thông số, ưu đãi và tình trạng xe cần được xác nhận tại thời điểm giao dịch.",

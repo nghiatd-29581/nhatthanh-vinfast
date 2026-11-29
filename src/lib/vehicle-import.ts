@@ -47,7 +47,7 @@ const specs = z
     return out;
   });
 const colors = z
-  .array(z.object({ name: z.string(), hex: z.string().nullish(), hex2: z.string().nullish(), type: z.string().nullish() }))
+  .array(z.object({ name: z.string(), hex: z.string().nullish(), hex2: z.string().nullish(), type: z.string().nullish(), surcharge: z.union([z.number(), z.string()]).nullish() }))
   .nullish()
   .transform((a) => normalizeColors(a ?? []));
 const highlights = z
@@ -123,6 +123,8 @@ export const importVehicle = z.object({
   listed_price: money,
   starting_price: money,
   rolling_price_estimate: money,
+  road_fee_12m: money,
+  tnds_fee: money,
   display_price: text,
   price_note: text,
   price_verified: z.boolean().nullish(),
@@ -166,7 +168,7 @@ export const VEHICLE_FIELDS = [
   "name", "category_id", "short_description", "description", "body_type", "seats", "range_km", "range_standard", "dimensions",
   "power_text", "warranty_text", "specifications", "highlights", "faqs", "colors", "listed_price", "starting_price",
   "rolling_price_estimate", "display_price", "price_note", "price_source", "data_source", "cover_image", "sales_status",
-  "badges", "is_featured", "show_on_landing", "sort_order", "seo_title", "seo_description",
+  "badges", "is_featured", "show_on_landing", "sort_order", "seo_title", "seo_description", "road_fee_12m", "tnds_fee",
 ] as const;
 
 export function vehicleSlug(v: ImportVehicle): string {

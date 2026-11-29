@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { MessageCircle, Phone } from "lucide-react";
 import { PageIntro } from "@/components/site/PageIntro";
 import { LeadForm } from "@/components/site/LeadForm";
-import { getSiteData, getVehicles } from "@/lib/data";
+import { getAreas, getSiteData, getVehicles } from "@/lib/data";
+import { jsonLdScript, localBusinessJsonLd } from "@/lib/local-seo";
 import { telHref } from "@/lib/format";
 import type { InquiryType } from "@/lib/types";
 
@@ -19,9 +20,11 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
   const inquiry = TYPES.includes(sp["nhu-cau"] as InquiryType) ? (sp["nhu-cau"] as InquiryType) : "quote";
   const vehicle = vehicles.find((v) => v.slug === sp.xe);
   const { contact } = site;
+  const areas = await getAreas();
   const tel = telHref(contact.hotline_tel || contact.hotline);
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLdScript(localBusinessJsonLd(site, areas))} />
       <PageIntro title="Liên hệ" lede="Gọi trực tiếp để được tư vấn ngay, hoặc để lại thông tin để Nhật Thanh gọi lại." />
       <section className="container-x grid gap-14 py-14 md:py-20 lg:grid-cols-[0.8fr_1.2fr]">
         <div>

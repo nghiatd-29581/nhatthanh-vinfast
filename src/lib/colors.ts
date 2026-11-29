@@ -20,6 +20,7 @@ export function normalizeColors(list: unknown): ColorOption[] {
         hex: isHex(o.hex) ? o.hex : "#cccccc",
         hex2: isHex(o.hex2) ? o.hex2 : null,
         type,
+        surcharge: Number.isFinite(Number(o.surcharge)) && Number(o.surcharge) > 0 ? Math.round(Number(o.surcharge)) : null,
       };
     })
     .filter((c) => c.name);

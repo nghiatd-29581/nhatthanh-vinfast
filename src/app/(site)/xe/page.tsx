@@ -4,11 +4,14 @@ import { VehicleCard } from "@/components/site/VehicleCard";
 import { VehicleExplorer } from "@/components/site/VehicleExplorer";
 
 export const revalidate = 60;
-export const metadata: Metadata = {
-  title: "Các dòng xe ô tô điện VinFast",
-  description: "Danh sách các mẫu ô tô điện VinFast: giá tham khảo, số chỗ, quãng đường mỗi lần sạc. Nhận báo giá cùng Nhật Thanh.",
-  alternates: { canonical: "/xe" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { seo } = await getSiteData();
+  return {
+    title: `Giá xe VinFast tại ${seo.region} – các dòng ô tô điện`,
+    description: `Bảng giá và thông số các mẫu ô tô điện VinFast, tư vấn và báo giá lăn bánh tại ${seo.service_area} cùng Nhật Thanh.`,
+    alternates: { canonical: "/xe" },
+  };
+}
 
 export default async function VehiclesPage() {
   const [vehicles, categories, site] = await Promise.all([getVehicles(), getCategories(), getSiteData()]);

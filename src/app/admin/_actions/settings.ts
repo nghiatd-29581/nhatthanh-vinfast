@@ -49,7 +49,24 @@ export async function saveSettings(formData: FormData) {
         extra_fees: fees,
       },
     },
-    { key: "seo", value: { title: str(formData.get("seo_title")) ?? "", description: str(formData.get("seo_description")) ?? "" } },
+    {
+      key: "seo",
+      value: {
+        title: str(formData.get("seo_title")) ?? "",
+        description: str(formData.get("seo_description")) ?? "",
+        region: str(formData.get("seo_region")) ?? "Cần Thơ",
+        service_area: str(formData.get("seo_service_area")) ?? "Cần Thơ và các tỉnh miền Tây",
+      },
+    },
+    {
+      key: "rolling",
+      value: {
+        road_fee_12m: parseMoneyInput(formData.get("road_fee_12m")),
+        tnds_fee: parseMoneyInput(formData.get("tnds_fee")),
+        fee_source: str(formData.get("rolling_source")) ?? "",
+        note: str(formData.get("rolling_note")) ?? "",
+      },
+    },
     {
       key: "notices",
       value: {
@@ -81,6 +98,7 @@ export async function saveContent(formData: FormData) {
     { section_key: "about", content: { title: str(formData.get("about_title")) ?? "", points: textToHighlights(String(formData.get("about_points") ?? "")) } },
     { section_key: "privacy", content: { body: str(formData.get("privacy")) ?? "" } },
     { section_key: "terms", content: { body: str(formData.get("terms")) ?? "" } },
+    { section_key: "local", content: { title: str(formData.get("local_title")) ?? "", body: String(formData.get("local_body") ?? "").trim() } },
   ];
   const { error } = await supabase.from("site_content").upsert(rows, { onConflict: "section_key" });
   done("/admin/content", !!error);

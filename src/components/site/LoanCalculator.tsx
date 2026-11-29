@@ -13,7 +13,7 @@ function parseMoney(s: string): number {
 }
 const money = (n: number) => (n ? n.toLocaleString("vi-VN") : "");
 
-export function LoanCalculator({ vehicles, finance, defaultVehicleId, compact = false }: { vehicles: CalcVehicle[]; finance: FinanceSettings; defaultVehicleId?: string; compact?: boolean }) {
+export function LoanCalculator({ vehicles, finance, defaultVehicleId, compact = false, initialExtraFees, hideVehicleSelect = false }: { vehicles: CalcVehicle[]; finance: FinanceSettings; defaultVehicleId?: string; compact?: boolean; initialExtraFees?: number; hideVehicleSelect?: boolean }) {
   const initial = vehicles.find((v) => v.id === defaultVehicleId) ?? vehicles.find((v) => v.price) ?? null;
   const [vehicleId, setVehicleId] = useState(initial?.id ?? "");
   const [price, setPrice] = useState(initial?.price ?? 0);
@@ -24,7 +24,7 @@ export function LoanCalculator({ vehicles, finance, defaultVehicleId, compact = 
   const [rate, setRate] = useState<string>(finance.default_interest_rate != null ? String(finance.default_interest_rate) : "");
   const [method, setMethod] = useState<LoanMethod>("declining");
   const configuredFees = finance.extra_fees.reduce((s, f) => s + (f.amount || 0), 0);
-  const [otherFees, setOtherFees] = useState(configuredFees);
+  const [otherFees, setOtherFees] = useState(initialExtraFees ?? configuredFees);
   const [showSchedule, setShowSchedule] = useState(false);
 
   const down = downMode === "percent" ? Math.round((price * downPercent) / 100) : downAmount;
@@ -41,7 +41,7 @@ export function LoanCalculator({ vehicles, finance, defaultVehicleId, compact = 
   return (
     <div className={`grid gap-8 ${compact ? "" : "lg:grid-cols-[1fr_1.05fr]"}`}>
       <div className="grid gap-4 sm:grid-cols-2">
-        <div className="sm:col-span-2">
+        <div className={`sm:col-span-2 ${hideVehicleSelect ? "hidden" : ""}`}>
           <label className="label" htmlFor="calc-vehicle">Mẫu xe</label>
           <select
             id="calc-vehicle"

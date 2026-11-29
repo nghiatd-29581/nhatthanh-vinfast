@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { MessageCircle, Phone } from "lucide-react";
-import { getSiteData, getVehicles } from "@/lib/data";
+import { getAreas, getSiteData, getVehicles } from "@/lib/data";
 import { formatDate, telHref } from "@/lib/format";
 import { DISCLAIMER, OFFICIAL_SOURCE } from "@/lib/constants";
 
 export async function Footer() {
-  const [{ contact, notices }, vehicles] = await Promise.all([getSiteData(), getVehicles()]);
+  const [{ contact, notices }, vehicles, areas] = await Promise.all([getSiteData(), getVehicles(), getAreas()]);
+  const areaPages = areas.filter((a) => a.page_published);
   const tel = telHref(contact.hotline_tel || contact.hotline);
   return (
     <footer className="bg-ink text-white">
@@ -58,6 +59,14 @@ export async function Footer() {
           </ul>
         </div>
       </div>
+      {areaPages.length ? (
+        <div className="border-t border-white/10">
+          <nav className="container-x flex flex-wrap items-center gap-x-5 gap-y-2 py-5 text-sm" aria-label="Khu vực phục vụ">
+            <span className="text-white/50">Khu vực phục vụ:</span>
+            {areaPages.map((a) => <Link key={a.id} href={`/khu-vuc/${a.slug}`} className="text-white/80 hover:text-white">Xe VinFast {a.name}</Link>)}
+          </nav>
+        </div>
+      ) : null}
       <div className="border-t border-white/10">
         <div className="container-x flex flex-col gap-3 py-6 text-[13px] leading-relaxed text-white/50 md:flex-row md:justify-between">
           <p className="max-w-3xl">{DISCLAIMER}</p>
